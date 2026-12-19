@@ -29,9 +29,9 @@ const send = (ws, m) => { if (ws.readyState === 1) ws.send(JSON.stringify(m)); }
 const toAll = (room, m, except) => { for (const p of room.players) if (p.id !== except) send(p.ws, m); };
 const okArr = (d, n) => Array.isArray(d) && d.length <= n;
 
-function newRoom(pref) {
+function newRoom(pref, game) {
   const set = { m: pref && pref.m === 2 ? 2 : 0, t: pref && Number.isInteger(pref.t) && pref.t >= 0 && pref.t <= 7 ? pref.t : 0, d: pref && Number.isInteger(pref.d) && pref.d >= 0 && pref.d <= 2 ? pref.d : 1, bots: 1 };
-  const room = { id: uid(), players: [], set, phase: 'lobby', cdEnd: 0, lastCd: -2, auth: null };
+  const room = { id: uid(), game: game || 'race', players: [], set, phase: 'lobby', cdEnd: 0, lastCd: -2, auth: null };
   rooms.set(room.id, room);
   return room;
 }
@@ -76,9 +76,10 @@ wss.on('connection', ws => {
     if (!m || typeof m.t !== 'string') return;
     if (m.t === 'join') {
       if (ws.room) return;
+      const game = m.game === 'tank' ? 'tank' : 'race';
       let room = null;
-      for (const r of rooms.values()) if ((r.phase === 'lobby' || r.phase === 'count') && r.players.length < MAXP) { room = r; break; }
-      if (!room) { if (rooms.size >= MAX_ROOMS) return send(ws, { t: 'busy' }); room = newRoom(m.pref); }
+      for (const r of rooms.values()) if (r.game === game && (r.phase === 'lobby' || r.phase === 'count') && r.players.length < MAXP) { room = r; break; }
+      if (!room) { if (rooms.size >= MAX_ROOMS) return send(ws, { t: 'busy' }); room = newRoom(m.pref, game); }
       let name = clean(m.name) || 'PILOTE', base = name, n = 2;
       while (room.players.some(p => p.name.toLowerCase() === name.toLowerCase())) name = base.slice(0, 10) + ' ' + (n++);
       const me = { id: uid(), ws, name, car: Number.isInteger(m.car) && m.car >= 0 && m.car < 12 ? m.car : 0 };
@@ -90,6 +91,7 @@ wss.on('connection', ws => {
     const room = ws.room, me = ws.me; if (!room || !me) return;
     const lobby = room.phase === 'lobby' || room.phase === 'count';
     if (m.t === 'set' && lobby) {
+      if (room.game === 'tank') return;
       const v = m.v;
       if (m.k === 'm' && (v === 0 || v === 2)) room.set.m = v;
       else if (m.k === 't' && Number.isInteger(v) && v >= 0 && v <= 7) room.set.t = v;
@@ -100,7 +102,10 @@ wss.on('connection', ws => {
       pushRoom(room);
     } else if (room.phase === 'race') {
       if (m.t === 's' && okArr(m.d, 16)) toAll(room, { t: 's', i: me.id, d: m.d }, me.id);
-      else if (room.auth === me.id) {
+      else if (room.game === 'tank') {                // combat de tanks : tout le monde peut envoyer tirs et morts
+        if (m.t === 'f' && okArr(m.d, 10)) toAll(room, { t: 'f', i: me.id, d: m.d }, me.id);
+        else if (m.t === 'k') toAll(room, { t: 'k', i: me.id, by: String(m.by || '').slice(0, 16) }, me.id);
+      } else if (room.auth === me.id) {
         if (m.t === 'b' && okArr(m.d, 25)) toAll(room, { t: 'b', d: m.d }, me.id);
         else if (m.t === 'k' && okArr(m.d, 16)) toAll(room, { t: 'k', d: m.d }, me.id);
         else if (m.t === 'f' && okArr(m.d, 10)) toAll(room, { t: 'f', d: m.d }, me.id);
