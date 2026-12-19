@@ -153,7 +153,7 @@ button:hover,.card:hover,.sel{border-color:var(--a);box-shadow:0 0 18px #00e5ff7
 /* ===== MODE TÉLÉPHONE : touches carrées, vitesse et nitro tout en bas, messages réduits, pas de rétroviseur ===== */
 @media (pointer:coarse){
 #rv{display:none!important}
-:root{--tb:min(19vmin,calc((100vw - 76px)/4));--pt:calc(8px + env(safe-area-inset-top) + clamp(30px,7vw,56px)*1.2)}
+:root{--tb:min(calc((100vw - 76px)/4),76px);--pt:calc(8px + env(safe-area-inset-top) + clamp(30px,7vw,56px)*1.2)}
 #tc{bottom:calc(70px + env(safe-area-inset-bottom));padding:0 14px;align-items:flex-end}
 #tc .g{gap:14px;align-items:flex-end}
 #tc b,#tc b.s{width:var(--tb);height:var(--tb);border-radius:16px;font-size:calc(var(--tb)*.42);border-width:3px;background:#0a1030b8;-webkit-tap-highlight-color:transparent}
@@ -169,6 +169,12 @@ button:hover,.card:hover,.sel{border-color:var(--a);box-shadow:0 0 18px #00e5ff7
 #msg{left:14px;right:auto;top:calc(var(--pt) + 2px);bottom:auto;transform:none;text-align:left;font-size:clamp(11px,2.8vw,14px);letter-spacing:.5px;max-width:70vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 3px #000}
 #lap{top:calc(var(--pt) + 26px)}
 #mm{top:calc(var(--pt) + 56px)}
+html:fullscreen #tc{bottom:70px}
+html:fullscreen #spd{bottom:6px}
+html:fullscreen #ng{bottom:44px}
+html:-webkit-full-screen #tc{bottom:70px}
+html:-webkit-full-screen #spd{bottom:6px}
+html:-webkit-full-screen #ng{bottom:44px}
 }
 </style>
 <style id="ngmark">#ng>div{position:relative}#ng>div::after{content:"";position:absolute;left:25%;top:-2px;bottom:-2px;width:2px;background:#fffc;pointer-events:none}</style>
@@ -214,7 +220,8 @@ const PAL=[0xff7a00,0x2ecc71,0xff3ea5,0x3d7bff,0xf2f2f2,0x00e0b0,0xff4040,0x9b59
 const TR=[{n:'TROPICAL BRIDGE',d:'Océan · îles · palmiers · ponts · tunnel sous-marin',ty:0,bld:50,br:[[.14,.27],[.3,.43],[.82,.95]],rg:.02,R:330,w:[[2,.26,0],[3,.12,1.3]],H:12,hk:2,ramps:[.1,.37,.78],tun:[.62,.7],dip:[.452,.607],dD:-17,sky:0x7fc8ff,fog:0xc4e4ff,night:0,sun:1.1},
 {n:'VOLCANO CANYON',d:'Canyon · volcan · falaises rouges · jour',ty:1,bld:0,br:[[.45,.58],[.65,.78]],rg:.2,R:420,w:[[3,.22,.5],[2,.16,2],[5,.05,0]],H:15,hk:1,ramps:[.15,.4,.85],tun:[.28,.36],sky:0xd9552a,fog:0xe8774a,night:0,sun:.9},
 {n:'NEON CITY',d:'Nuit · gratte-ciel · néons · saut géant au-dessus du vide',ty:2,bld:480,br:[[.16,.29],[.55,.68]],rg:.35,R:380,w:[[2,.28,2.5],[4,.1,0]],H:6,hk:2,ramps:[.12,.5,.74],tun:[.86,.95],sky:0x0a0620,fog:0x1a0b3a,night:1,sun:.3},
-{n:'MARBLE RACEWAY',d:'Circuit de la photo · marbre · piliers · prairie',ty:1,mb:1,bld:0,br:[],rg:null,R:520,w:[],pts:[[45,100],[105,91],[175,87],[245,88],[298,94],[330,108],[343,134],[330,160],[298,168],[255,158],[215,146],[170,134],[125,126],[92,128],[80,146],[96,163],[140,170],[185,176],[225,188],[250,208],[232,228],[190,236],[135,234],[80,228],[35,222],[14,208],[18,180],[28,145]],H:34,hk:3,ramps:[],tun:[.5,.5],sky:0x9fd4ff,fog:0xd5ecff,night:0,sun:1.15}];
+{n:'MARBLE RACEWAY',d:'Circuit de la photo · marbre · piliers · prairie',ty:1,mb:1,bld:0,br:[],rg:null,R:520,w:[],pts:[[45,100],[105,91],[175,87],[245,88],[298,94],[330,108],[343,134],[330,160],[298,168],[255,158],[215,146],[170,134],[125,126],[92,128],[80,146],[96,163],[140,170],[185,176],[225,188],[250,208],[232,228],[190,236],[135,234],[80,228],[35,222],[14,208],[18,180],[28,145]],H:34,hk:3,ramps:[],tun:[.5,.5],sky:0x9fd4ff,fog:0xd5ecff,night:0,sun:1.15},
+{n:'DESERT STORM',d:'Désert · tempête de sable · grandes lignes droites · parfait pour le tank',ty:1,bld:0,br:[],rg:null,R:520,w:[],pts:[[120,234],[185,234],[250,231],[295,222],[328,204],[342,178],[334,150],[308,132],[272,126],[240,134],[212,126],[185,108],[150,98],[116,108],[96,128],[70,138],[44,150],[34,175],[36,205],[60,232]],H:10,hk:2,ramps:[.22,.6],tun:[.5,.5],sky:0xeab98a,fog:0xeab98a,night:0,sun:1}];
 var MP={on:0,auth:0,night:null,rnd:null};let sel={c:0,t:0,m:0,d:1},paused=false,state='menu',cars=[],pl,raceT=0,ft=0,count=0,lapN=0,lapT=0,lastCp=0,shake=0,camH=0,rk=0,msgT,cdn=4;
 /* ---------- scène ---------- */
 const scene=new THREE.Scene(),hemi=new THREE.HemisphereLight(0xffffff,0x667788,1),sun=new THREE.DirectionalLight(0xffffff,1);sun.position.set(-300,500,200);scene.add(hemi,sun);const UGL=[];for(let i=0;i<(matchMedia('(pointer:coarse)').matches?3:6);i++){const l=new THREE.PointLight(0xffffff,0,5,1.4);scene.add(l);UGL.push(l)}
@@ -1126,7 +1133,7 @@ let pv;const bars=n=>'<span class=on></span>'.repeat(n)+'<span></span>'.repeat(5
 function setCar(i,dir){dir=dir||1;sel.c=(i+12)%12;const d=CARS[sel.c],first=!pv;const SH=STU.SH;if(pv){if(SH.out){ms.remove(SH.out.m);disp(SH.out.m);SH.out=null}if(pv.visible)SH.out={m:pv,t:0,dir};else{ms.remove(pv);disp(pv)}}pv=mkCar(d,d.c,1);ms.add(pv);SH.tgt.copy(STU.accFor(d.c));if(first)SH.acc.copy(SH.tgt);else{SH.tr=0;SH.dir=dir;SH.ld=0;SH.flash=.5;pv.visible=false}const cn0=$('cn');cn0.style.setProperty('--sd',dir);cn0.classList.remove('sw');void cn0.offsetWidth;cn0.classList.add('sw');$('cn').innerHTML=`<b>${d.n}</b><div class=bars>VITESSE ${bars(d.top)}</div><div class=bars>ACCÉL. ${bars(d.acc)}</div><div class=bars>MANIABILITÉ ${bars(d.hdl)}</div>`}
 const RK=(t,m)=>'tcr'+t+(m?'c':'');function upRec(){[...$('tl').children].forEach((e,i)=>{const g=m=>{let b=0;try{b=+localStorage.getItem(RK(i,m))||0}catch(x){}return b?fmt(b):'—'};e.lastElementChild.textContent='Course '+g(0)+' · Chrono '+g(1)})}
 function setTrk(i){sel.t=i;[...$('tl').children].forEach((e,j)=>e.classList.toggle('sel',j==i))}
-TR.forEach((t,i)=>{const e=document.createElement('div');e.className='card';e.style.background=['linear-gradient(135deg,#06b6d4,#0369a1)','linear-gradient(135deg,#ea580c,#7c2d12)','linear-gradient(135deg,#6d28d9,#0e7490)','linear-gradient(135deg,#3f9a3a,#6aa9c8)'][i];let b='';try{b=+localStorage.getItem('tcr'+i)||0}catch(x){}e.innerHTML=`<b>${t.n}</b><small>${t.d}</small><small>${b?'Record '+fmt(b):'—'}</small>`;e.onclick=()=>setTrk(i);$('tl').appendChild(e)});
+TR.forEach((t,i)=>{const e=document.createElement('div');e.className='card';e.style.background=['linear-gradient(135deg,#06b6d4,#0369a1)','linear-gradient(135deg,#ea580c,#7c2d12)','linear-gradient(135deg,#6d28d9,#0e7490)','linear-gradient(135deg,#3f9a3a,#6aa9c8)','linear-gradient(135deg,#e8a24a,#8a3f1d)'][i];let b='';try{b=+localStorage.getItem('tcr'+i)||0}catch(x){}e.innerHTML=`<b>${t.n}</b><small>${t.d}</small><small>${b?'Record '+fmt(b):'—'}</small>`;e.onclick=()=>setTrk(i);$('tl').appendChild(e)});
 $('cp').onclick=()=>setCar(sel.c-1,-1);$('cnx').onclick=()=>setCar(sel.c+1,1);$('play').onclick=start;$('again').onclick=start;$('tomenu').onclick=menu;$('hm').onclick=()=>pause(true);$('resume').onclick=()=>pause(false);$('pquit').onclick=menu;
 $('opt').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.m!=null?'m':'d';sel[k]=+b.dataset[k];$('opt').querySelectorAll('[data-'+k+']').forEach(x=>x.classList.toggle('sel',x===b))};
 setCar(0);setTrk(0);menu();

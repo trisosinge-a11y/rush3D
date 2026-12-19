@@ -30,7 +30,7 @@ const toAll = (room, m, except) => { for (const p of room.players) if (p.id !== 
 const okArr = (d, n) => Array.isArray(d) && d.length <= n;
 
 function newRoom(pref) {
-  const set = { m: pref && pref.m === 2 ? 2 : 0, t: pref && Number.isInteger(pref.t) && pref.t >= 0 && pref.t <= 3 ? pref.t : 0, d: pref && Number.isInteger(pref.d) && pref.d >= 0 && pref.d <= 2 ? pref.d : 1, bots: 1 };
+  const set = { m: pref && pref.m === 2 ? 2 : 0, t: pref && Number.isInteger(pref.t) && pref.t >= 0 && pref.t <= 7 ? pref.t : 0, d: pref && Number.isInteger(pref.d) && pref.d >= 0 && pref.d <= 2 ? pref.d : 1, bots: 1 };
   const room = { id: uid(), players: [], set, phase: 'lobby', cdEnd: 0, lastCd: -2, auth: null };
   rooms.set(room.id, room);
   return room;
@@ -92,7 +92,7 @@ wss.on('connection', ws => {
     if (m.t === 'set' && lobby) {
       const v = m.v;
       if (m.k === 'm' && (v === 0 || v === 2)) room.set.m = v;
-      else if (m.k === 't' && Number.isInteger(v) && v >= 0 && v <= 3) room.set.t = v;
+      else if (m.k === 't' && Number.isInteger(v) && v >= 0 && v <= 7) room.set.t = v;
       else if (m.k === 'd' && Number.isInteger(v) && v >= 0 && v <= 2) room.set.d = v;
       else if (m.k === 'bots' && (v === 0 || v === 1)) room.set.bots = v;
       else return;
