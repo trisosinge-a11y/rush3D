@@ -146,18 +146,23 @@ button:hover,.card:hover,.sel{border-color:var(--a);box-shadow:0 0 18px #00e5ff7
 #lbset .mpl{padding:7px 12px;font-size:11px}
 </style>
 <style id="mobilecss">
-/* ===== MODE TÉLÉPHONE : grosses touches, pas de rétroviseur ===== */
+/* ===== MODE TÉLÉPHONE : touches carrées, infos en haut à gauche, pas de rétroviseur ===== */
 @media (pointer:coarse){
 #rv{display:none!important}
-:root{--tb:min(22vmin,calc((100vw - 52px)/4.4))}
+:root{--tb:min(22vmin,calc((100vw - 76px)/4));--pt:calc(8px + env(safe-area-inset-top) + clamp(30px,7vw,56px)*1.2)}
 #tc{padding:0 14px;align-items:flex-end}
 #tc .g{gap:14px;align-items:flex-end}
-#tc b{width:var(--tb);height:var(--tb);font-size:calc(var(--tb)*.42);border-width:3px;background:#0a1030b8;-webkit-tap-highlight-color:transparent}
-#tc b.s{width:auto;height:calc(var(--tb)*.6);font-size:calc(var(--tb)*.2);letter-spacing:1px;border-radius:999px}
-#tc .g:last-child{display:grid;grid-template-columns:repeat(2,var(--tb));gap:12px 14px;justify-items:stretch}
-#tc .g:last-child b.s{grid-column:1/-1}
-#spd{bottom:calc(var(--tb,84px)*1.6 + 36px + env(safe-area-inset-bottom))}
-#ng{bottom:calc(var(--tb,84px)*1.6 + 10px + env(safe-area-inset-bottom))}
+#tc b,#tc b.s{width:var(--tb);height:var(--tb);border-radius:16px;font-size:calc(var(--tb)*.42);border-width:3px;background:#0a1030b8;-webkit-tap-highlight-color:transparent}
+#tc b.s{font-size:calc(var(--tb)*.2);letter-spacing:1px}
+#tc .g:last-child{display:grid;grid-template-columns:repeat(2,var(--tb));grid-template-rows:repeat(2,var(--tb));gap:12px 14px}
+#tc .g:last-child b[data-k=b]{grid-area:1/1}
+#tc .g:last-child b[data-k=d]{grid-area:2/1}
+#tc .g:last-child b[data-k=g]{grid-area:2/2}
+/* infos : barre de nitro au-dessus de la vitesse, sous le compteur de place */
+#ng{left:14px;bottom:auto;top:calc(var(--pt) + 2px);transform:none;width:min(190px,48vw)}
+#spd{left:14px;bottom:auto;top:calc(var(--pt) + 30px);transform:none;font-size:clamp(26px,5.5vw,38px)}
+#lap{top:calc(var(--pt) + 72px)}
+#mm{top:calc(var(--pt) + 104px)}
 }
 </style>
 </head><body>
