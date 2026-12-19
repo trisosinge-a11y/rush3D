@@ -1,5 +1,9 @@
 <!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>Turbo City Rush</title>
 <meta name="claude:search" content="Jeu de course arcade 3D en solo dans le navigateur. On choisit une voiture parmi 12 et un circuit, puis on court contre 20 pilotes IA ou en mode chrono, avec nitro, sauts et drifts. Style néon urbain, comparable à un jeu de course arcade rétro. Jouable au clavier ou au tactile.">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#070b1a">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&display=swap" rel="stylesheet">
 <style>
@@ -146,11 +150,11 @@ button:hover,.card:hover,.sel{border-color:var(--a);box-shadow:0 0 18px #00e5ff7
 #lbset .mpl{padding:7px 12px;font-size:11px}
 </style>
 <style id="mobilecss">
-/* ===== MODE TÉLÉPHONE : touches carrées, infos réduites en haut à gauche, pas de rétroviseur ===== */
+/* ===== MODE TÉLÉPHONE : touches carrées, vitesse et nitro tout en bas, messages réduits, pas de rétroviseur ===== */
 @media (pointer:coarse){
 #rv{display:none!important}
-:root{--tb:min(22vmin,calc((100vw - 76px)/4));--pt:calc(8px + env(safe-area-inset-top) + clamp(30px,7vw,56px)*1.2)}
-#tc{padding:0 14px;align-items:flex-end}
+:root{--tb:min(19vmin,calc((100vw - 76px)/4));--pt:calc(8px + env(safe-area-inset-top) + clamp(30px,7vw,56px)*1.2)}
+#tc{bottom:calc(70px + env(safe-area-inset-bottom));padding:0 14px;align-items:flex-end}
 #tc .g{gap:14px;align-items:flex-end}
 #tc b,#tc b.s{width:var(--tb);height:var(--tb);border-radius:16px;font-size:calc(var(--tb)*.42);border-width:3px;background:#0a1030b8;-webkit-tap-highlight-color:transparent}
 #tc b.s{font-size:calc(var(--tb)*.2);letter-spacing:1px}
@@ -158,15 +162,16 @@ button:hover,.card:hover,.sel{border-color:var(--a);box-shadow:0 0 18px #00e5ff7
 #tc .g:last-child b[data-k=b]{grid-area:1/1}
 #tc .g:last-child b[data-k=d]{grid-area:2/1}
 #tc .g:last-child b[data-k=g]{grid-area:2/2}
-/* vitesse + barre de nitro en bas, la barre au-dessus de la vitesse, au-dessus des flèches */
-#spd{left:14px;transform:none;bottom:calc(var(--tb) + 18px + env(safe-area-inset-bottom));font-size:clamp(26px,6vw,38px)}
-#ng{left:14px;transform:none;bottom:calc(var(--tb) + 62px + env(safe-area-inset-bottom));width:min(190px,48vw)}
-/* messages au milieu de l'écran : tout petits, en haut à gauche sous la place */
+/* bande tout en bas : barre de nitro au-dessus du compteur de vitesse */
+#spd{left:50%;transform:translateX(-50%);bottom:calc(6px + env(safe-area-inset-bottom));font-size:clamp(24px,6vw,34px)}
+#ng{left:50%;transform:translateX(-50%);bottom:calc(44px + env(safe-area-inset-bottom));width:min(320px,76vw)}
+/* messages : tout petits, en haut à gauche sous la place */
 #msg{left:14px;right:auto;top:calc(var(--pt) + 2px);bottom:auto;transform:none;text-align:left;font-size:clamp(11px,2.8vw,14px);letter-spacing:.5px;max-width:70vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 3px #000}
 #lap{top:calc(var(--pt) + 26px)}
 #mm{top:calc(var(--pt) + 56px)}
 }
 </style>
+<style id="ngmark">#ng>div{position:relative}#ng>div::after{content:"";position:absolute;left:25%;top:-2px;bottom:-2px;width:2px;background:#fffc;pointer-events:none}</style>
 </head><body>
 <div id="menu" class="ov">
 <h1>TURBO CITY RUSH</h1>
@@ -955,7 +960,7 @@ fin(lp1);{const g=new THREE.BufferGeometry(),ix=[];for(let q=0;q<ln.p.length/3;q
 TG.add(new THREE.Mesh(merge(LBX),new THREE.MeshLambertMaterial({vertexColors:true})))}
 function loopFail(c,L,th){burst(c.x,c.y,c.z,[1,.5,.2],26,18);const cl=M.max(-10.9,M.min(10.9,c.l0));c.lp=null;c.lc=0;c.bst=0;c.x=L.x+L.rx*cl-L.tx*70;c.z=L.z+L.rz*cl-L.tz*70;c.y=L.y0;c.vy=0;c.vx=0;c.vz=0;c.h=L.h;c.idx=((L.k0-10)%N+N)%N;c.air=false;c.m.rotation.set(0,L.h,0);if(c.isP){msg('LOOPING RATÉ !',1100);tone('sawtooth',140,.4,.35);shake=.6}}
 function loopBack(c,L){const f=LFR(L.k0);c.lp=null;c.lc=0;c.x=L.x+L.rx*c.l0;c.z=L.z+L.rz*c.l0;c.y=L.y0;c.vy=0;c.vx=-f[2]*6;c.vz=-f[3]*6;c.h=L.h;c.m.rotation.set(0,L.h,0)}
-function loopStep(c,dt,L){const I=c.inp||{},me=c.isP&&!c.auto,gL=26*SPD*SPD;let v=c.lv;c.nOn=!!(I.n&&c.ng>.5);if(I.n&&c.ng>.5){c.bst=M.max(c.bst,.12);c.ng=M.max(0,c.ng-dt*30)}{const th0=M.min(1,c.lp)*TAU,s0=M.sin(th0),c0=M.cos(th0),bs=c.bst>0,mx=c.mx*(bs?1.4:1);if(I.t&&v<mx)v+=c.ac*(1-(v/mx)**2)*(bs?1.9:1)*dt;if(I.b)v-=40*dt;v-=gL*s0*dt+v*.04*dt;if(!me&&v<56*SPD)v=56*SPD;c.lv=v;if(me&&c.lp>.02&&th0>1.2&&v*v/L.R+gL*c0<1){loopFail(c,L,th0);return}if(v<=1&&th0<1.7){loopBack(c,L);return}}
+function loopStep(c,dt,L){const I=c.inp||{},me=c.isP&&!c.auto,gL=26*SPD*SPD;let v=c.lv;c.nOn=!!(I.n&&c.ng>(c.nOn?.5:25));if(c.nOn){c.bst=M.max(c.bst,.12);c.ng=M.max(0,c.ng-dt*30)}{const th0=M.min(1,c.lp)*TAU,s0=M.sin(th0),c0=M.cos(th0),bs=c.bst>0,mx=c.mx*(bs?1.4:1);if(I.t&&v<mx)v+=c.ac*(1-(v/mx)**2)*(bs?1.9:1)*dt;if(I.b)v-=40*dt;v-=gL*s0*dt+v*.04*dt;if(!me&&v<56*SPD)v=56*SPD;c.lv=v;if(me&&c.lp>.02&&th0>1.2&&v*v/L.R+gL*c0<1){loopFail(c,L,th0);return}if(v<=1&&th0<1.7){loopBack(c,L);return}}
 c.lp+=v*dt/L.len;if(me){const tg=(I.s||0)*M.min(26,6+v*.25),lv0=c.lvl||0;c.lvl=lv0+(tg-lv0)*M.min(1,dt*9);c.l0+=c.lvl*dt;if(c.l0>10.9){c.l0=10.9;c.lvl=M.min(0,c.lvl)}else if(c.l0<-10.9){c.l0=-10.9;c.lvl=M.max(0,c.lvl)}}else c.lvl=0;const lp=M.min(1,c.lp),th=lp*TAU,sn=M.sin(th),cs=M.cos(th),lat=LCT(lp)+c.l0,f=LFR(L.k0+L.R*sn/DS+lp),x=f[0]+f[3]*lat,z=f[1]-f[2]*lat,y=L.y0+L.R*(1-cs)+.07;
 c.x=x;c.z=z;c.y=y;c.m.position.set(x,y,z);c.m.quaternion.setFromRotationMatrix(LMX.makeBasis(LVX.set(f[3],0,-f[2]),LVY.set(-f[2]*sn,cs,-f[3]*sn),LVZ.set(f[2]*cs,sn,f[3]*cs)));if(c.lbl<1){c.lbl=M.min(1,c.lbl+dt/.18);const tq=c.m.quaternion.clone();c.m.quaternion.copy(c.lq).slerp(tq,c.lbl)}if(me&&c.lvl)c.m.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),M.atan2(c.lvl,M.max(v,20))));if(c.isP){c.lT=c.lT||new THREE.Vector3();c.lU=c.lU||new THREE.Vector3();c.lT.copy(LVZ);c.lU.copy(LVY)}
 c.vx=f[2]*c.lv;c.vz=f[3]*c.lv;c.vy=0;c.h=M.atan2(f[2],f[3]);c.air=false;c.drift=false;c.gy=L.y0;c.sp2=(c.sp2||0)+c.lv*dt/.4;for(const w of c.m.userData.w)w.rotation.x=c.sp2;
@@ -967,7 +972,7 @@ const LIM=(lo,hi)=>{const sm=M.min(1,dt*8),lat=c.lat,vn=c.vx*RX[k]+c.vz*RZ[k];if
 if(d0>=N-L.AZ&&d<L.EZ&&c.lc<=0){const vf=c.vx*L.tx+c.vz*L.tz;if(vf>.5){c.lp=0;c.lv=M.min(135,vf);c.lq=c.m.quaternion.clone();c.lbl=0;c.lvl=0;c.l0=M.max(-10.9,M.min(10.9,(c.x-L.x)*L.rx+(c.z-L.z)*L.rz));if(c.isP){msg('LOOPING !',900);tone('square',520,.25,.3)}}}}
 function gapFall(c){const k=(GP.a-30+N)%N;let dk=k-c.idx;if(dk>N/2)dk-=N;if(dk<-N/2)dk+=N;c.p+=dk;c.idx=k;c.x=X[k];c.z=Z[k];c.h=M.atan2(TX[k],TZ[k]);c.vx=TX[k]*30;c.vz=TZ[k]*30;c.y=Y[k];c.vy=0;c.lch=0;c.lane=0;burst(c.x,c.y+1,c.z,null,30,20);if(c.isP){msg('DANS LE VIDE !',1300);shake=.9;tone('sawtooth',90,.4,.35)}}
 function drive0(c,dt){const I=c.inp,fx=M.sin(c.h),fz=M.cos(c.h),rx=fz,rz=-fx;let vf=c.vx*fx+c.vz*fz,vr=c.vx*rx+c.vz*rz;
-const nit=!!I.n&&c.ng>.5;c.nOn=nit;if(nit){c.bst=M.max(c.bst,.12);c.ng=M.max(0,c.ng-dt*30)}else if(vf>15&&!I.n)c.ng=M.min(100,c.ng+dt*(c.hard?18:9));const bs=c.bst>0,mx=c.mx*(bs?1.4:1);c.bst-=dt;c.air=c.y>c.gy+.4;c.drift=false;
+const nit=!!I.n&&c.ng>(c.nOn?.5:25);c.nOn=nit;if(nit){c.bst=M.max(c.bst,.12);c.ng=M.max(0,c.ng-dt*30)}else if(vf>15&&!I.n)c.ng=M.min(100,c.ng+dt*(c.hard?18:9));const bs=c.bst>0,mx=c.mx*(bs?1.4:1);c.bst-=dt;c.air=c.y>c.gy+.4;c.drift=false;
 if(!c.air){if(STM.k>.01){const me=c.isP&&!c.auto,g=STM.k*(me?1:.55)*(26+16*M.sin(raceT*1.3)+10*M.sin(raceT*3.7+1)),wx=.93*g,wz=.37*g;vf+=(wx*fx+wz*fz)*.2*dt;vr+=(wx*rx+wz*rz)*dt;c.h+=STM.k*(me?1:.5)*.4*M.sin(raceT*2.3+c.idx*.02)*dt}if(I.t&&vf<mx)vf+=c.ac*(1-(vf/mx)**2)*(bs?1.9:1)*(vf<0?3:1)*dt;if(I.b){vf-=(vf>1?50:c.ac*.6)*dt;if(vf<-16)vf=-16}if(!I.t&&!I.b)vf*=1-.25*dt;if(vf>mx)vf-=(vf-mx)*1.5*dt;
 vr*=M.exp(-(c.drift?1.7:c.gr*(1-.4*STM.k))*dt);if(c.drift)vf*=1-.1*dt;const sf=M.max(-1,M.min(1,vf/12))*(1-.6*M.min(1,M.abs(vf)/(85*SPD)));c.h+=(I.s||0)*c.st*sf*dt*(c.drift?1.55:1)}
 if(c.drift){if(M.abs(vr)>3)c.chg+=dt}else{if(c.chg>.8){c.bst=M.min(2.2,.5+c.chg*.5);if(c.isP)msg('TURBO !',600)}c.chg=0}
@@ -1043,7 +1048,7 @@ shake=M.max(0,shake-dt*2);const sh=shake+(pl.bst>0?.12:0);cam.position.x+=(M.ran
 sunBall.position.set(cam.position.x-900,cam.position.y+450,cam.position.z-1500);
 /* HUD */
 const o=rank(),r=o.indexOf(pl)+1;$('pos').innerHTML=r+'<small>/'+cars.filter(c=>!c.dead).length+'</small>';
-$('lap').textContent='TOUR '+M.min(LAPS,M.max(0,M.floor(pl.p/N))+1)+'/'+LAPS+' · CP '+(pl.p<0?0:M.floor((pl.p%N)/(N/8)))+'/8';$('tm').textContent=fmt(raceT);$('spd').innerHTML=(sp*3.6|0)+'<small> km/h</small>';{const g=$('ng');g.firstChild.firstChild.style.width=pl.ng.toFixed(0)+'%';g.classList.toggle('on',!!pl.nOn);g.classList.toggle('low',pl.ng<20&&!pl.nOn);$('ngp').textContent=pl.ng<1?'VIDE':(pl.ng|0)+'%'}
+$('lap').textContent='TOUR '+M.min(LAPS,M.max(0,M.floor(pl.p/N))+1)+'/'+LAPS+' · CP '+(pl.p<0?0:M.floor((pl.p%N)/(N/8)))+'/8';$('tm').textContent=fmt(raceT);$('spd').innerHTML=(sp*3.6|0)+'<small> km/h</small>';{const g=$('ng');g.firstChild.firstChild.style.width=pl.ng.toFixed(0)+'%';g.classList.toggle('on',!!pl.nOn);g.classList.toggle('low',pl.ng<25&&!pl.nOn);$('ngp').textContent=pl.ng<1?'VIDE':(pl.ng|0)+'%'}
 $('fx').style.opacity=M.min(.6,M.max(0,(sp-50)/45)+(pl.bst>0?.25:0));
 if((rk-=dt)<0){rk=.2;$('rank').innerHTML=o.filter(c=>!c.dead).slice(0,6).map((c,i)=>`<div class="${c.isP?'me':''}">${i+1}. ${c.name}</div>`).join('')+(r>6?`<div class="me">${r}. VOUS</div>`:'')}
 mcx.clearRect(0,0,160,160);mcx.drawImage(mb,0,0);for(const c of cars){if(c.dead)continue;mcx.fillStyle=c.isP?'#ffd400':'#ff4d6d';mcx.beginPath();mcx.arc(c.x*mS+mO[0],c.z*mS+mO[1],c.isP?6:3.5,0,TAU);mcx.fill()}
@@ -1529,4 +1534,10 @@ $('lbq').onclick=()=>{menu()};
   $('bots').onchange=()=>tx({t:'set',k:'bots',v:$('bots').checked?1:0});
 })();
 })();
-</script></body></html>
+</script><script>
+(function(){const el=document.documentElement,coarse=matchMedia('(pointer:coarse)').matches;
+function fs(){if(!coarse||document.fullscreenElement||document.webkitFullscreenElement)return;const r=el.requestFullscreen||el.webkitRequestFullscreen;if(!r)return;try{const p=r.call(el,{navigationUI:'hide'});if(p&&p.catch)p.catch(()=>{})}catch(e){}}
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#play,#again,#resume'))fs()},true);
+})();
+</script>
+</body></html>
