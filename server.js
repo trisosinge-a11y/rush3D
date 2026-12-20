@@ -82,7 +82,7 @@ wss.on('connection', ws => {
       if (!room) { if (rooms.size >= MAX_ROOMS) return send(ws, { t: 'busy' }); room = newRoom(m.pref, game); }
       let name = clean(m.name) || 'PILOTE', base = name, n = 2;
       while (room.players.some(p => p.name.toLowerCase() === name.toLowerCase())) name = base.slice(0, 10) + ' ' + (n++);
-      const me = { id: uid(), ws, name, car: Number.isInteger(m.car) && m.car >= 0 && m.car < 16 ? m.car : 0 };
+      const me = { id: uid(), ws, name, car: Number.isInteger(m.car) && m.car >= 0 && m.car < (game === 'tank' ? 32 : 16) ? m.car : 0 };
       ws.me = me; ws.room = room; room.players.push(me);
       send(ws, { t: 'hi', id: me.id });
       recount(room); pushRoom(room);
