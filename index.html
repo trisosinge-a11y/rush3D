@@ -7,8 +7,8 @@
 <meta name="description" content="Turbo City Rush : course arcade néon et combat de tanks, en solo ou en multijoueur.">
 <meta name="apple-mobile-web-app-title" content="Turbo Rush">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&display=swap" rel="stylesheet">
 <style>
@@ -1970,13 +1970,13 @@ function solveShot(p,P){let yaw=p.ty,el=p.gel!=null?p.gel:p.gpi;const o={x:0,y:0
 /* ---------- tirs et explosions ---------- */
 const SH=[],SHG=new THREE.CylinderGeometry(.14,.14,1.2,6).rotateX(PI/2),SHM=new THREE.MeshBasicMaterial({color:0xffe9a0});
 /* ---------- SHTORA-1 du T-90A (v2) : récepteurs d'alerte laser + 4 grenades 902B + brouilleur IR (yeux rouges) ---------- */
-const SHT_N=3,SHT_CD=16,SHT_RC=22,SHT_ACT=8,SHT_RANGE=320,SHT_AIM=.05,SHT_LW=2.5,SHT_R=10.5,SHT_FLY=.5,STC=[],WIND={x:1.4,z:-.7};
+const SHT_N=3,SHT_CD=16,SHT_RC=22,SHT_ACT=8,SHT_RANGE=320,SHT_AIM=.05,SHT_LW=2.5,SHT_R=11.5,SHT_FLY=.5,STC=[],WIND={x:1.4,z:-.7};
 // ligne de visée : le relief bloque le faisceau laser (pas de fausse alerte à travers une colline)
 function shtLos(e,t){const y0=e.y+2.6,y1=t.y+2.2;for(let i=1;i<10;i++){const k=i/10;if(Hf(e.x+(t.x-e.x)*k,e.z+(t.z-e.z)*k)>y0+(y1-y0)*k)return false}return true}
 // tir en éventail des 4 grenades vers la menace ; elles volent ~0,5 s puis éclatent en nuage
 function shtDeploy(t,b){
   const a=t.sh;a.n--;a.cd=SHT_CD;a.rc=0;a.act=SHT_ACT;
-  for(let k=0;k<4;k++){const an=b+(k-1.5)*.3,dist=38+(k%2)*10,cx=t.x+M.sin(an)*dist,cz=t.z+M.cos(an)*dist,sd=k<2?-1:1,
+  for(let k=0;k<6;k++){const an=b+(k-2.5)*.22,dist=38+(k%2)*10,cx=t.x+M.sin(an)*dist,cz=t.z+M.cos(an)*dist,sd=k<3?-1:1,
       sx=t.x+M.sin(t.ty+sd*1.2)*1.4,sz=t.z+M.cos(t.ty+sd*1.2)*1.4,sy=t.y+2.2,fl=SHT_FLY+k*.04;
     STC.push({x:cx,y:M.max(Hf(cx,cz),t.y)+3.5,z:cz,sx,sy,sz,r:0,R:SHT_R,life:14,t:0,F:fl,fl,o:t.id});
     for(let i=0;i<6;i++)FIRE.spawn(sx,sy,sz,M.sin(an)*18,9+M.random()*3,M.cos(an)*18,.25,1,.8,.4,3,0)}
@@ -2013,12 +2013,17 @@ function shtUpdate(dt){
     c.x+=WIND.x*dt;c.z+=WIND.z*dt;                                              // le nuage dérive avec le vent
     c.r=c.R*(1-M.exp(-c.t*3.2))*clamp(c.life/2.5,0,1);                          // il gonfle vite puis se dissipe
     const n=(COARSE?4:8)*dt*(c.t<3?3:1)*(c.r/c.R);for(let j=0,m=M.floor(n+M.random());j<m;j++){const a=M.random()*TAU,b=M.random()*PI-PI/2,r=c.r*.75*M.random();SMK.spawn(c.x+M.cos(a)*M.cos(b)*r,c.y+M.sin(b)*r*.7,c.z+M.sin(a)*M.cos(b)*r,(M.random()-.5)*1.2+WIND.x,.2+M.random()*.5,(M.random()-.5)*1.2+WIND.z,3.2+M.random()*1.2,.82,.82,.8,1.1,0)}}}
-function shtJam(s,px,py,pz){   // un obus qui traverse un nuage perd sa visée (déviation aléatoire, une fois par nuage ; les nuages se cumulent)
-  if(!STC.length)return;
-  for(const c of STC){if(c.fl>0||c.o===s.o||(s.jc&&s.jc.includes(c)))continue;if(segSphere(px,py,pz,s.x,s.y,s.z,c.x,c.y,c.z,c.r)>=0){(s.jc||(s.jc=[])).push(c);const sp=M.hypot(s.vx,s.vy,s.vz),k=sp*.06;s.vx+=(M.random()-.5)*2*k;s.vy+=(M.random()-.5)*2*k;s.vz+=(M.random()-.5)*2*k;
-      const n=sp/M.hypot(s.vx,s.vy,s.vz);s.vx*=n;s.vy*=n;s.vz*=n;
-      for(let i=0;i<5;i++)FIRE.spawn(s.x,s.y,s.z,(M.random()-.5)*8,(M.random()-.5)*8,(M.random()-.5)*8,.2,1,.8,.5,2,0);   // étincelles : guidage brouillé
-      if(me&&s.o===me.id)showMsg('TIR BROUILLÉ',700);return}}}
+function shtJam(s,px,py,pz){   // un obus qui traverse un nuage est franchement dévié (16 à 28°), toujours du côté opposé au char protégé
+  if(s.jm||!STC.length)return;
+  for(const c of STC){if(c.fl>0||c.o===s.o)continue;
+    if(segSphere(px,py,pz,s.x,s.y,s.z,c.x,c.y,c.z,c.r)<0)continue;
+    s.jm=1;const sp=M.hypot(s.vx,s.vy,s.vz),t=PL[c.o];
+    let side=M.random()<.5?1:-1;if(t)side=(s.vx*(t.z-s.z)-s.vz*(t.x-s.x))>0?-1:1;
+    const al=side*(16+M.random()*12)*PI/180,ca=M.cos(al),sa=M.sin(al),vx=s.vx*ca-s.vz*sa,vz=s.vx*sa+s.vz*ca;
+    s.vx=vx;s.vz=vz;s.vy+=sp*(M.random()-.5)*.14;
+    const n=sp/M.hypot(s.vx,s.vy,s.vz);s.vx*=n;s.vy*=n;s.vz*=n;
+    for(let i=0;i<8;i++)FIRE.spawn(s.x,s.y,s.z,(M.random()-.5)*10,(M.random()-.5)*10,(M.random()-.5)*10,.25,1,.8,.5,2.2,0);   // étincelles : guidage brouillé
+    if(me&&s.o===me.id)showMsg('TIR BROUILLÉ',700);return}}
 function addShell(o,x,y,z,vx,vy,vz){const m=new THREE.Mesh(SHG,SHM);m.position.set(x,y,z);scene.add(m);SH.push({o,x,y,z,vx,vy,vz,life:6,m})}
 function boom(x,y,z,pw,owner){
   const n=M.round(34*pw);for(let i=0;i<n;i++){const a=M.random()*TAU,b=M.random()*PI-PI/2,sp=(4+M.random()*14)*pw;FIRE.spawn(x,y,z,M.cos(a)*M.cos(b)*sp,M.sin(b)*sp*.8+3,M.sin(a)*M.cos(b)*sp,.35+M.random()*.5,1,.45+M.random()*.4,.1,2.2,-2)}
@@ -2277,7 +2282,28 @@ addEventListener('appinstalled',()=>{dp=null;b.classList.add('hide');h.classList
 if(ios)b.classList.remove('hide');
 b.onclick=async()=>{
   if(dp){dp.prompt();try{await dp.userChoice}catch(e){}dp=null;b.classList.add('hide');return}
-  h.textContent=ios?'Sur iPhone / iPad : touche Partager (carré avec flèche) puis « Sur l’écran d’accueil ».':'Ouvre le menu du navigateur puis choisis « Installer l’application ».';h.classList.remove('hide')};
+  const inapp=/FBAN|FBAV|Instagram|Line\/|MicroMessenger|Snapchat|TikTok/i.test(navigator.userAgent);
+  h.innerHTML=ios?'<b>Installer sur iPhone / iPad</b><br>'+(inapp?'⚠ Ouvre d’abord ce lien dans <b>Safari</b> (menu ··· puis « Ouvrir dans le navigateur »).<br>':'')+'1. Touche le bouton <b>Partager</b> (carré avec une flèche vers le haut)<br>2. Fais défiler puis touche <b>« Sur l’écran d’accueil »</b><br>3. Touche <b>Ajouter</b>. Le jeu s’ouvre ensuite en plein écran.':'Ouvre le menu du navigateur puis choisis « Installer l’application ».';
+  h.style.cssText='opacity:1;font-size:13px;line-height:1.7;max-width:420px;background:#0b1230;border:2px solid #7dffb0;border-radius:12px;padding:12px 16px';h.classList.remove('hide')};
+})();
+</script>
+<script>
+/* ---------- Mobile : paysage + plein écran dès le menu ---------- */
+(function(){
+if(!matchMedia('(pointer:coarse)').matches)return;
+const st=document.createElement('style');
+st.textContent='#rot{position:fixed;inset:0;z-index:100000;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:#070b1af5;color:#fff;font-family:Orbitron,system-ui,sans-serif;text-align:center;padding:24px;touch-action:none}#rot b{font-size:18px;letter-spacing:2px}#rot span{font-size:12px;opacity:.75}#rot i{font-style:normal;font-size:72px;display:block;animation:rotp 2s ease-in-out infinite}@keyframes rotp{0%,25%{transform:rotate(0)}65%,100%{transform:rotate(-90deg)}}@media (orientation:portrait){#rot{display:flex}}';
+document.head.appendChild(st);
+const r=document.createElement('div');r.id='rot';r.innerHTML='<i>📱</i><b>TOURNE TON TÉLÉPHONE</b><span>Le jeu se joue en mode paysage</span>';document.body.appendChild(r);
+const standalone=matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone;
+async function go(){
+  try{if(!standalone&&!document.fullscreenElement&&document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen({navigationUI:'hide'})}catch(e){}
+  try{if(screen.orientation&&screen.orientation.lock)await screen.orientation.lock('landscape')}catch(e){}
+}
+const once=()=>{removeEventListener('pointerup',once,true);go()};
+addEventListener('pointerup',once,true);                                              // premier toucher = autorisation du navigateur
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)addEventListener('pointerup',once,true)});
+if(standalone)go();
 })();
 </script>
 </body></html>
