@@ -2306,7 +2306,11 @@ const SH=[],SHG=new THREE.CylinderGeometry(.14,.14,1.2,6).rotateX(PI/2),SHM=new 
 /* ---------- SHTORA-1 du T-90A (v2) : récepteurs d'alerte laser + 4 grenades 902B + brouilleur IR (yeux rouges) ---------- */
 const SHT_N=3,SHT_CD=16,SHT_RC=22,SHT_ACT=8,SHT_RANGE=320,SHT_AIM=.05,SHT_LW=2.5,SHT_R=11.5,SHT_FLY=.5,STC=[],WIND={x:1.4,z:-.7};
 // ligne de visée : le relief bloque le faisceau laser (pas de fausse alerte à travers une colline)
-function shtLos(e,t){const y0=e.y+2.6,y1=t.y+2.2;for(let i=1;i<10;i++){const k=i/10;if(Hf(e.x+(t.x-e.x)*k,e.z+(t.z-e.z)*k)>y0+(y1-y0)*k)return false}return true}
+function shtLos(e,t){   // ligne de vue entre deux chars : bloquée par le relief ET par les murs, immeubles, rochers et épaves (verrouillage missile, alerte laser)
+  const dx=t.x-e.x,dz=t.z-e.z,n=M.max(10,M.ceil(M.hypot(dx,dz)/3)),y0=e.y+2.6,y1=t.y+2.2;
+  for(let i=1;i<n;i++){const k=i/n,x=e.x+dx*k,z=e.z+dz*k,y=y0+(y1-y0)*k;if(Hf(x,z)>y)return false;
+    for(const c of near(x,z))if(y<c.top&&(x-c.x)*(x-c.x)+(z-c.z)*(z-c.z)<c.r*c.r)return false}
+  return true}
 // tir en éventail des 4 grenades vers la menace ; elles volent ~0,5 s puis éclatent en nuage
 function shtDeploy(t,b){
   const a=t.sh||t.gx;a.n--;a.cd=t.gx?GAL_CD:SHT_CD;a.rc=0;a.act=SHT_ACT;
@@ -2457,10 +2461,12 @@ function updMissiles(dt){
     const t=m.tg?PL[m.tg]:null;
     if(m.tg&&!m.lost){
       if(!t||!t.alive)m.lost=1;
-      else{const a=t.sh;
+      else{if(!m.d0){m.d0=M.hypot(t.x-m.x,t.z-m.z);m.x0=m.x;m.z0=m.z}   // distance cible au départ + point de départ du missile
+        const a=t.sh;
         if(a){   // le Shtora du char visé réagit : alerte, grenades fumigènes, puis brouillage infrarouge du guidage
           if(!m.warn){m.warn=1;const ow=PL[m.o];a.lw=SHT_LW;if(ow)a.lb=M.atan2(ow.x-t.x,ow.z-t.z);if(t===me)showMsg('ALERTE MISSILE',1200);if(t.prot<=0&&a.cd<=0&&a.n>0)shtDeploy(t,a.lb)}
-          if(a.act>0&&!m.jr&&M.hypot(t.x-m.x,t.z-m.z)<SHT_MJR){m.jr=1;if(M.random()<SHT_MJP)mslJam(m,t)}}
+          if(a.act>0&&!m.jr&&M.hypot(t.x-m.x,t.z-m.z)<clamp(70-(m.d0-80)*.109,22,70)&&M.hypot(m.x-m.x0,m.z-m.z0)>=18){m.jr=1;   // brouillage devant le char : tireur loin (500 m) = déviation tardive à ~22 m ; tireur proche (80 m) = Shtora plus vigilant, déviation à ~70 m
+            if(M.random()<SHT_MJP)mslJam(m,t)}}
         const g=t.gx;if(g&&!m.warn){m.warn=1;const ow=PL[m.o];if(t===me)showMsg('ALERTE MISSILE · GALIX',1200);if(t.prot<=0&&g.cd<=0&&g.n>0)shtDeploy(t,ow?M.atan2(ow.x-t.x,ow.z-t.z):t.h)}   // GALIX : fumigènes automatiques au départ d'un missile
         if(!m.lost)for(const c of STC){if(c.fl>0||c.o===m.o||c.r<2)continue;const ex=m.x-c.x,ey=m.y-c.y,ez=m.z-c.z;if(ex*ex+ey*ey+ez*ez<c.r*c.r){mslJam(m,t);break}}   // un nuage de fumée coupe le guidage
         if(!m.lost&&m.age>.3){   // guidage : tourne vers la cible, avec une vitesse de virage limitée
