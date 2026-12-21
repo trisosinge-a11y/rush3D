@@ -1,6 +1,6 @@
 /* Service worker de Turbo City Rush : jeu jouable hors ligne (solo). Le multijoueur (WebSocket) n'est jamais intercepté.
    À CHAQUE nouvelle version du jeu, change le numéro ci-dessous pour forcer la mise à jour du cache. */
-const V = 'tcr-v14';
+const V = 'tcr-v26';
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'favicon-32.png'];
 const EXT = ['https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js',
              'https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&display=swap'];
