@@ -3079,7 +3079,7 @@ if(ios)b.classList.remove('hide');
 b.onclick=async()=>{
   if(dp){dp.prompt();try{await dp.userChoice}catch(e){}dp=null;b.classList.add('hide');return}
   const inapp=/FBAN|FBAV|Instagram|Line\/|MicroMessenger|Snapchat|TikTok/i.test(navigator.userAgent);
-  h.innerHTML=ios?'<b>Installer sur iPhone / iPad</b><br>'+(inapp?'⚠ Ouvre d’abord ce lien dans <b>Safari</b> (menu ··· puis « Ouvrir dans le navigateur »).<br>':'')+'1. Touche le bouton <b>Partager</b> (carré avec une flèche vers le haut)<br>2. Fais défiler puis touche <b>« Sur l’écran d’accueil »</b><br>3. Touche <b>Ajouter</b>. Le jeu s’ouvre ensuite en plein écran.':'Ouvre le menu du navigateur puis choisis « Installer l’application ».';
+  h.innerHTML=ios?'<b>Installer sur iPhone / iPad</b><br>'+(inapp?'⚠ Ouvre d’abord ce lien dans <b>Safari</b> (menu ··· puis « Ouvrir dans le navigateur »).<br>':'')+'1. Touche le bouton <b>Partager</b> (carré avec une flèche vers le haut), parfois caché dans <b>···</b><br>2. Fais défiler puis touche <b>« Sur l’écran d’accueil »</b><br>3. Touche <b>Ajouter</b>. Le jeu s’ouvre ensuite en plein écran.':'Ouvre le menu du navigateur puis choisis « Installer l’application ».';
   h.style.cssText='opacity:1;font-size:13px;line-height:1.7;max-width:420px;background:#0b1230;border:2px solid #7dffb0;border-radius:12px;padding:12px 16px';h.classList.remove('hide')};
 })();
 </script>
@@ -3091,6 +3091,14 @@ const st=document.createElement('style');
 st.textContent='#rot{position:fixed;inset:0;z-index:100000;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:#070b1af5;color:#fff;font-family:Orbitron,system-ui,sans-serif;text-align:center;padding:24px;touch-action:none}#rot b{font-size:18px;letter-spacing:2px}#rot span{font-size:12px;opacity:.75}#rot i{font-style:normal;font-size:72px;display:block;animation:rotp 2s ease-in-out infinite}@keyframes rotp{0%,25%{transform:rotate(0)}65%,100%{transform:rotate(-90deg)}}@media (orientation:portrait){#rot{display:flex}}';
 document.head.appendChild(st);
 const r=document.createElement('div');r.id='rot';r.innerHTML='<i>📱</i><b>TOURNE TON TÉLÉPHONE</b><span>Le jeu se joue en mode paysage</span>';document.body.appendChild(r);
+/* iPhone / iPad : cet écran cache le menu en portrait, donc on explique ici comment installer */
+const ua=navigator.userAgent,ios=/iphone|ipad|ipod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+if(ios&&!navigator.standalone&&!matchMedia('(display-mode: standalone)').matches){
+  const d=document.createElement('div');
+  d.style.cssText='font-size:13px;line-height:1.8;max-width:340px;border:2px solid #7dffb0;border-radius:12px;padding:12px 16px';
+  d.innerHTML='<b style="font-size:14px">⬇ INSTALLER LE JEU</b><br>'+(/FBAN|FBAV|Instagram|Line\/|MicroMessenger|Snapchat|TikTok/i.test(ua)?'⚠ Ouvre d’abord ce lien dans <b>Safari</b>.<br>':'')+'1. Touche <b>Partager</b> (carré avec une flèche), parfois caché dans <b>···</b><br>2. Choisis <b>« Sur l’écran d’accueil »</b><br>3. Touche <b>Ajouter</b>';
+  r.appendChild(d);
+}
 const standalone=matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone;
 async function go(){
   try{if(!standalone&&!document.fullscreenElement&&document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen({navigationUI:'hide'})}catch(e){}
