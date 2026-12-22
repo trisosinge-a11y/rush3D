@@ -1043,7 +1043,7 @@ $('pod').innerHTML=tt?'':[1,0,2].map(i=>o[i]?`<div style="width:90px;height:${[1
 function ugUpdate(){const cs=[];for(const c of cars){if(c.m.userData.ug==null)continue;const dx=c.x-cam.position.x,dz=c.z-cam.position.z;cs.push([c,dx*dx+dz*dz])}cs.sort((a,b)=>a[1]-b[1]);for(let i=0;i<UGL.length;i++){const l=UGL[i],e=cs[i];if(e&&e[1]<160*160){const c=e[0];l.color.setHex(c.m.userData.ug);l.position.set(c.x,c.y+.9,c.z);l.intensity=10*(1-e[1]/25600)}else l.intensity=0}}
 function update(dt){
 const t0=ft;
-if(state=='count'){count-=dt;const n=M.ceil(count);if(n!=cdn){cdn=n;if(n>0){msg(n,900);tone('square',440,.2,.2)}}if(count<=0){state='race';msg('GO !',800);tone('square',880,.5,.25)}}
+if(state=='count'){let cdt=dt;if(MP.on){const t=performance.now();cdt=MP.ct?(t-MP.ct)/1000:0;MP.ct=t;if(MP.wait){if(t<MP.wait&&cars.some(c=>c.rem&&!c.bot&&!c.ready)){cdt=0;msg('EN ATTENTE DES JOUEURS…',300)}else{MP.wait=0;cdt=0}}}count-=cdt;const n=MP.wait?cdn:M.ceil(count);if(n!=cdn){cdn=n;if(n>0){msg(n,900);tone('square',440,.2,.2)}}if(count<=0){state='race';msg('GO !',800);tone('square',880,.5,.25)}}
 else{ft+=dt;if(pl.fin==null&&!pl.dead)raceT+=dt}
 pl.steer+=(((K.l?1:0)-(K.r?1:0))-pl.steer)*M.min(1,dt*10);
 const SN=M.ceil(dt/.0175),sd=dt/SN;for(let ss=0;ss<SN;ss++){for(const c of cars){if(c.rem){if(!ss)MP.step(c,dt);continue}c.inp=(state=='count'||c.dead)?{}:(c.isP&&!c.auto?{t:K.g,b:K.b,s:pl.steer,n:K.d}:aiIn(c,sd));const pp=c.p;if(!c.dead)drive(c,sd);if(c.p>=LAPS*N&&c.fin==null){c.fin=t0+(ss+(c.p>pp?M.min(1,M.max(0,(LAPS*N-pp)/(c.p-pp))):1))*sd;if(c.isP)finish()}}
@@ -1452,6 +1452,7 @@ function byPid(id){return MP.map&&MP.map[id]}
 function apply(c,d){
   if(!MP.on||!c.rem||!Array.isArray(d)||d.length<13)return;
   for(let i=0;i<13;i++)if(typeof d[i]!='number'||!isFinite(d[i]))return;
+  c.ready=1;
   const T=c.net||(c.net={q:new THREE.Quaternion(),first:1});
   T.x=d[0];T.y=d[1];T.z=d[2];T.q.set(d[3],d[4],d[5],d[6]).normalize();T.vx=d[7];T.vz=d[8];T.p=d[9];T.b=d[10];T.t=performance.now();
   if(d[11]>=0&&c.fin==null&&!c.dead)c.fin=d[11];
@@ -1477,7 +1478,7 @@ MP.begin=function(list,grid,seed,night,me,auth){
   killTags();MP.on=1;MP.pl=list;MP.grid=grid;MP.me=me;MP.night=night;MP.auth=auth?1:0;MP.rnd=rng(seed);
   $('lobby').classList.add('hide');
   try{start()}finally{MP.rnd=null}
-  MP.map={};
+  MP.map={};MP.ct=0;MP.wait=performance.now()+12000;for(const c of cars)c.ready=0;
   for(const c of cars){MP.map[c.pid]=c;if(c.rem&&!c.bot){c.m.position.set(c.x,c.y,c.z);c.m.rotation.set(0,c.h,0);c.tag=mkTag(c.name);c.tag.position.set(c.x,c.y+3.2,c.z);scene.add(c.tag)}
     else if(c.rem){c.m.position.set(c.x,c.y,c.z);c.m.rotation.set(0,c.h,0)}}
   MP.fired=a=>{if(MP.auth)tx({t:'f',d:a})};
