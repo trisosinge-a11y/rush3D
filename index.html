@@ -2547,12 +2547,14 @@ function aimPoint(){
   const R=aimRay();if(!R)return null;const cx=R.cx,cy=R.cy,cz=R.cz,rx=R.rx,ry=R.ry,rz=R.rz;
   const hit=(x,y,z)=>{if(y<Hf(x,z))return true;for(const c of near(x,z))if(y<c.top&&(x-c.x)*(x-c.x)+(z-c.z)*(z-c.z)<c.r*c.r)return true;
     for(const id in PL){const p=PL[id];if(p===me||!p.alive||p.id=='pv')continue;const ex=x-p.x,ey=y-(p.y+1.3),ez=z-p.z;if(ex*ex+ey*ey+ez*ez<6.76)return true}return false};
-  const STEP=2,MAXT=420;let t=4,prev=t;
+  const STEP=2,MAXT=420;let t=R.t0||4,prev=t;
   for(;t<=MAXT;t+=STEP){if(hit(cx+rx*t,cy+ry*t,cz+rz*t)){let a=prev,b=t;for(let i=0;i<6;i++){const m=(a+b)/2;if(hit(cx+rx*m,cy+ry*m,cz+rz*m))b=m;else a=m}return{x:cx+rx*b,y:cy+ry*b,z:cz+rz*b}}prev=t}
   return{x:cx+rx*350,y:cy+ry*350,z:cz+rz*350,miss:1}}
 /* angle de tir pour que l'obus (soumis à la gravité) passe par le point visé */
-function solveShot(p,P){let yaw=p.ty,el=p.gel!=null?p.gel:p.gpi;const o={x:0,y:0,z:0};
-  for(let it=0;it<4;it++){muzzle(p,o,yaw,el);const dx=P.x-o.x,dz=P.z-o.z,D=M.hypot(dx,dz),H=P.y-o.y;if(D>6)yaw=M.atan2(dx,dz);
+function solveShot(p,P){let yaw=p.ty,el=p.gel!=null?p.gel:p.gpi;const o={x:0,y:0,z:0},tx=p.tur.position.x,tz=p.tur.position.z,py=p.tur.position.y+p.M0.gp[1],Dp=M.hypot(P.x-tx,P.z-tz);
+  if(Dp>1.5)yaw=M.atan2(P.x-tx,P.z-tz);   // le tube est dans l'axe du pivot : le cap se calcule depuis la tourelle, même si la cible est plus près que le bout du canon
+  for(let it=0;it<4;it++){muzzle(p,o,yaw,el);const dx=P.x-o.x,dz=P.z-o.z,D=dx*M.sin(yaw)+dz*M.cos(yaw),H=P.y-o.y;
+    if(D<5){el=clamp(M.atan2(P.y-py,M.max(Dp,1)),-.15,.6);break}   // cible à portée du tube : visée droite depuis le pivot (le canon ne « plonge » plus ni ne se cabre pour rien)
     let th=M.atan2(H,D);for(let k=0;k<6;k++){const c=M.cos(th);th=M.atan2(H+GRAV*D*D/(2*MUZV*MUZV*c*c),D)}el=clamp(th,-.15,.6)}
   muzzle(p,o,yaw,el);return{yaw,el,o}}
 /* ---------- tirs et explosions ---------- */
@@ -2642,9 +2644,9 @@ function sightStep(dt){
   SZ.b=clamp((SZ.mag-1)/1.4,0,1);document.body.classList.toggle('sgt',SZ.b>.5)}
 function aimRay(){
   const F=camUpdate.F;if(!me||!me.alive||!F||!F.on)return null;
-  if(SZ.b>.5){const o=sightPos(),cg=M.cos(me.apt);return{cx:o.x,cy:o.y,cz:o.z,rx:M.sin(me.ayw)*cg,ry:M.sin(me.apt),rz:M.cos(me.ayw)*cg}}
+  if(SZ.b>.5){const o=sightPos(),cg=M.cos(me.apt);return{cx:o.x,cy:o.y,cz:o.z,rx:M.sin(me.ayw)*cg,ry:M.sin(me.apt),rz:M.cos(me.ayw)*cg,t0:3}}
   const dx=M.sin(me.ayw),dz=M.cos(me.ayw),cx=F.x-dx*12.5,cz=F.z-dz*12.5,cy=M.max(F.y+5.6+(.2-me.apt)*4,Hf(cx,cz)+1.8),tx=F.x+dx*60,tz=F.z+dz*60,tyy=F.y+2.6+M.sin(me.apt)*60;
-  let rx=tx-cx,ry=tyy-cy,rz=tz-cz;const L=M.hypot(rx,ry,rz);return{cx,cy,cz,rx:rx/L,ry:ry/L,rz:rz/L}}
+  let rx=tx-cx,ry=tyy-cy,rz=tz-cz;const L=M.hypot(rx,ry,rz);return{cx,cy,cz,rx:rx/L,ry:ry/L,rz:rz/L,t0:13.5}}
 const SGC=document.createElement('canvas'),SGX=SGC.getContext('2d');SGC.style.cssText='position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;opacity:0';
 $('hud').insertBefore(SGC,$('hud').firstChild);
 let sgRT=0,sgDist=null,sgOn=false;
@@ -2739,7 +2741,7 @@ function updMissiles(dt){
     if(!COARSE||(m.tf^=1))SMK.spawn(tx,ty,tz,(M.random()-.5)*.6,.1,(M.random()-.5)*.6,1.7,.93,.93,.91,1,0);
     if(arnTry(m.o,m.x,m.y,m.z,m.dx*m.sp,m.dy*m.sp,m.dz*m.sp,1,m)){scene.remove(m.m);MSL.splice(i,1);boom(m.x,m.y,m.z,.7,m.o,0,1);if(me&&m.o===me.id)showMsg('MISSILE INTERCEPTÉ',900);continue}
     let hit=0,hx=m.x,hy=m.y,hz=m.z;
-    let direct=null;if(!hit){const th=tankHit(m.o,px,py,pz,m.x,m.y,m.z),q=segHit(px,py,pz,m.x,m.y,m.z),tk=th&&(q<0||th.t<=q),t=tk?th.t:q;   // le premier obstacle rencontré : char ou décor
+    if(m.ig===undefined)m.ig=inSolid(px,py,pz);const ign=m.ig;if(ign&&!inSolid(m.x,m.y,m.z))m.ig=0;let direct=null;if(!hit){const th=tankHit(m.o,px,py,pz,m.x,m.y,m.z),q=ign?-1:segHit(px,py,pz,m.x,m.y,m.z),tk=th&&(q<0||th.t<=q),t=tk?th.t:q;   // le premier obstacle rencontré : char ou décor
       if(t>=0){hit=1;hx=px+(m.x-px)*t;hy=py+(m.y-py)*t;hz=pz+(m.z-pz)*t;if(tk)direct=th.id}}
     if(hit||m.life<=0||M.hypot(m.x,m.z)>850){scene.remove(m.m);MSL.splice(i,1);if(hit)boom(hx,hy,hz,1.5,m.o,MSL_DMG,MSL_RAD,direct);else boom(m.x,m.y,m.z,.5,m.o,0,1)}}}
 /* verrouillage : un ennemi gardé ~1 s sous le viseur est « accroché » (le laser de désignation peut être détecté par son Shtora) */
@@ -2831,6 +2833,7 @@ function tankHit(owner,ax,ay,az,bx,by,bz){let best=null;const reach=9+M.hypot(bx
       const t=boxT(HTA.set(ax,ay,az).applyMatrix4(HTM),HTB.set(bx,by,bz).applyMatrix4(HTM),partBox(mesh));if(t>=0&&(!best||t<best.t))best={t,id}}}
   return best}
 function hitMark(){const e=$('hm');e.style.opacity=1;clearTimeout(lastHm);lastHm=setTimeout(()=>e.style.opacity=0,160);snd('hit',.6)}
+function inSolid(x,y,z){return segHit(x,y,z,x+.01,y,z)>=0}   // point dans un mur, un arbre, un rocher ou le relief ?
 function segSphere(ax,ay,az,bx,by,bz,cx,cy,cz,r){const dx=bx-ax,dy=by-ay,dz=bz-az,l=dx*dx+dy*dy+dz*dz||1e-6;let t=((cx-ax)*dx+(cy-ay)*dy+(cz-az)*dz)/l;t=clamp(t,0,1);const px=ax+dx*t-cx,py=ay+dy*t-cy,pz=az+dz*t-cz;return px*px+py*py+pz*pz<r*r?t:-1}
 function updShells(dt){
   for(let i=SH.length-1;i>=0;i--){const s=SH[i],px=s.x,py=s.y,pz=s.z;s.vy-=GRAV*dt;s.x+=s.vx*dt;s.y+=s.vy*dt;s.z+=s.vz*dt;s.life-=dt;
@@ -2838,7 +2841,7 @@ function updShells(dt){
     SMK.spawn(s.x,s.y,s.z,0,.2,0,.7,.9,.85,.75,1,0);
     if(arnTry(s.o,s.x,s.y,s.z,s.vx,s.vy,s.vz)){scene.remove(s.m);SH.splice(i,1);boom(s.x,s.y,s.z,.55,s.o,0,1);if(me&&s.o===me.id)showMsg('OBUS INTERCEPTÉ',800);continue}
     let hit=0,hx=s.x,hy=s.y,hz=s.z;
-    let direct=null;if(!hit){const th=tankHit(s.o,px,py,pz,s.x,s.y,s.z),q=segHit(px,py,pz,s.x,s.y,s.z),tk=th&&(q<0||th.t<=q),t=tk?th.t:q;
+    if(s.ig===undefined)s.ig=inSolid(px,py,pz);const ign=s.ig;if(ign&&!inSolid(s.x,s.y,s.z))s.ig=0;let direct=null;if(!hit){const th=tankHit(s.o,px,py,pz,s.x,s.y,s.z),q=ign?-1:segHit(px,py,pz,s.x,s.y,s.z),tk=th&&(q<0||th.t<=q),t=tk?th.t:q;
       if(t>=0){hit=1;hx=px+(s.x-px)*t;hy=py+(s.y-py)*t;hz=pz+(s.z-pz)*t;if(tk)direct=th.id}}
     if(hit||s.life<=0||M.hypot(s.x,s.z)>800){scene.remove(s.m);SH.splice(i,1);if(hit)boom(hx,hy,hz,1,s.o,null,0,direct)}}}
 function fire(p,remote){
