@@ -2470,8 +2470,62 @@ function tankPartsAbrams(col){
   const P={hull:H.build(),tur:Tu.build(),gun:G.build()};for(const g of Object.values(P))g.scale(1.03,1.37,1);return P;   // même hauteur et même largeur que le Leclerc
 }
 
+function tankPartsChallenger(col){
+  const camo=(C,x,y,z)=>{const n=fbm(x*.8+z*.5+31,y*.7+x*.3+9,3);if(n>.57)C.multiplyScalar(.72);else if(n<.33)C.lerp(SANDC,.14);C.multiplyScalar(.94+hs(M.floor(x*5),M.floor(z*5)+M.floor(y*5))*.1)};
+  const hullPaint=(C,x,y,z)=>{camo(C,x,y,z);C.lerp(DUSTC,clamp(1-y/1.5,0,1)*.5)};
+  const H=new Merger(hullPaint),Tu=new Merger(camo),G=new Merger(null),cm=new THREE.Color(col);
+  const body=col,mid=cm.clone().multiplyScalar(.8).getHex(),deep=cm.clone().multiplyScalar(.62).getHex(),light=cm.clone().lerp(new THREE.Color(0xffffff),.12).getHex(),
+    dark=0x2a2825,dark2=0x1d1c1a,wheel=0x3d3a34,hub=0x66604f,metal=0x34322e,glass=0x5c7f8c,radar=0x30343a;
+  /* --- caisse haute, glacis incliné, plage moteur --- */
+  H.add(BOX,0,1.15,0,0,0,0,3.0,1.0,7.3,body);
+  H.add(BOX,0,1.75,-.5,0,0,0,3.2,.3,6.1,body);
+  H.add(BOX,0,1.5,3.15,.42,0,0,3.2,.26,2.0,body);
+  H.add(BOX,0,.92,3.85,-.72,0,0,3.1,.24,1.1,mid);
+  H.add(BOX,0,1.2,-3.72,0,0,0,3.1,1.0,.16,mid);
+  H.add(CYL10,0,1.93,2.2,0,0,0,.4,.1,.4,light);H.add(BOX,0,1.98,2.55,0,0,0,.8,.1,.16,glass);                       // poste du pilote
+  for(let k=0;k<9;k++)H.add(BOX,0,1.93,-3.35+k*.27,0,0,0,2.5,.05,.13,dark2);                                        // grilles moteur
+  for(const sx of[-1,1]){H.add(CYL12,sx*.82,1.62,-4.15,0,0,PI/2,.4,1.35,.4,deep);                                   // fûts de carburant arrière
+    for(const b of[-.45,.45])H.add(CYL12,sx*.82+b,1.62,-4.15,0,0,PI/2,.415,.06,.415,dark2);
+    H.add(BOX,sx*1.35,1.45,3.78,.42,0,0,.3,.2,.12,0xffe9a0);H.add(BOX,sx*1.35,1.45,3.72,.42,0,0,.4,.28,.1,dark2);
+    H.add(BOX,sx*1.42,1.5,-3.82,0,0,0,.24,.16,.08,0xaa1a1a)}
+  /* --- chenilles : 6 galets, barbotin arrière, jupes à modules de blindage --- */
+  for(const s of[-1,1]){const x=s*1.5;
+    H.add(BOX,x,.52,0,0,0,0,.6,.94,7.6,dark);
+    for(let z=-3.7;z<=3.8;z+=.42)H.add(BOX,x,.06,z,0,0,0,.66,.09,.22,dark2);
+    for(let k=0;k<6;k++){const z=-2.85+k*1.12;H.add(CYL12,x,.5,z,0,0,PI/2,.46,.58,.46,wheel);H.add(CYL8,x+s*.31,.5,z,0,0,PI/2,.22,.06,.22,hub)}
+    H.add(CYL12,x,.72,-3.85,0,0,PI/2,.52,.6,.52,wheel);H.add(CYL8,x+s*.32,.72,-3.85,0,0,PI/2,.3,.06,.3,hub);
+    H.add(CYL12,x,.62,3.8,0,0,PI/2,.44,.6,.44,wheel);
+    for(let k=0;k<6;k++){const z=-3.0+k*1.16;H.add(BOX,s*1.83,1.22,z,0,0,0,.24,.86,1.1,k%2?mid:deep);H.add(BOX,s*1.96,1.36,z,0,0,0,.05,.42,.84,body)}   // modules de blindage latéraux
+    H.add(BOX,s*1.67,1.86,-.35,0,0,0,.62,.09,6.5,mid);H.add(BOX,s*1.65,1.74,3.95,.28,0,0,.62,.08,1.2,mid);H.add(BOX,s*1.67,2.0,-2.1,0,0,0,.46,.22,1.9,deep)}
+  /* --- tourelle anguleuse du Challenger 3 : grandes faces avant inclinées, longue nuque --- */
+  Tu.add(CYL12,0,-.02,0,0,0,0,1.55,.16,1.55,dark);
+  Tu.add(BOX,0,.42,-.35,0,0,0,2.9,.82,2.5,body);
+  for(const sx of[-1,1]){Tu.add(BOX,sx*.92,.4,1.05,0,sx*.62,0,1.75,.74,.62,body);Tu.add(BOX,sx*.9,.74,.88,.32,sx*.62,0,1.65,.14,.82,mid);   // joues avant et leurs dessus inclinés
+    Tu.add(BOX,sx*1.6,.38,-.45,0,0,sx*.14,.28,.72,2.3,deep);Tu.add(BOX,sx*1.68,.62,-.25,0,0,0,.2,.34,.6,dark);                            // blindage rapporté + lanceurs Trophy
+    Tu.add(BOX,sx*1.77,.45,.35,0,sx*.5,0,.05,.4,.5,radar);Tu.add(BOX,sx*1.66,.5,-2.55,0,-sx*.5,0,.05,.4,.5,radar);                        // radars Trophy
+    for(let k=0;k<5;k++)Tu.add(CYL8,sx*(1.45-k*.02),.88,.45-k*.19,PI/2-.5,sx*.5,0,.065,.34,.065,dark2);                                    // lance-fumigènes
+    Tu.add(BOX,sx*1.5,.32,-2.3,0,0,0,.14,.5,1.5,metal)}                                                                                    // paniers latéraux
+  Tu.add(BOX,0,.4,1.15,0,0,0,.95,.7,.75,mid);                                                                       // masque
+  Tu.add(BOX,0,.86,-.45,0,0,0,2.75,.1,2.3,mid);
+  Tu.add(BOX,0,.42,-2.3,0,0,0,2.85,.72,1.6,light);Tu.add(BOX,0,.8,-2.3,0,0,0,2.6,.05,1.35,dark2);                    // nuque à munitions
+  Tu.add(BOX,0,.35,-3.22,0,0,0,2.7,.55,.2,metal);                                                                   // panier arrière
+  Tu.add(CYL10,.72,.96,-.55,0,0,0,.4,.14,.4,mid);for(let k=0;k<8;k++){const a=k*PI/4;Tu.add(BOX,.72+M.sin(a)*.39,1.05,-.55+M.cos(a)*.39,0,a,0,.15,.08,.08,glass)}   // coupole du chef
+  Tu.add(CYL10,-.62,1.12,-1.15,0,0,0,.17,.46,.17,dark);Tu.add(BOX,-.62,1.46,-1.15,0,0,0,.46,.34,.46,deep);Tu.add(BOX,-.62,1.47,-.9,0,0,0,.32,.2,.04,glass);       // viseur panoramique PASEO
+  Tu.add(BOX,-.7,.98,.35,0,0,0,.58,.28,.62,body);Tu.add(BOX,-.7,1.0,.68,0,0,0,.46,.17,.04,glass);                   // viseur du tireur
+  Tu.add(BOX,.72,1.2,-.35,0,0,0,.3,.22,.46,dark);Tu.add(CYL8,.72,1.24,.3,PI/2,0,0,.045,1.1,.045,dark2);              // tourelleau mitrailleur
+  Tu.add(CYL8,1.15,1.7,-2.75,0,0,.04,.022,1.9,.022,dark2);Tu.add(CYL8,-1.15,1.6,-2.75,0,0,-.04,.022,1.7,.022,dark2);
+  /* --- canon L55A1 de 120 mm, très long --- */
+  G.add(CYL10,0,0,.55,PI/2,0,0,.33,.9,.33,0x3a3c35);
+  G.add(CYL10,0,0,2.6,PI/2,0,0,.19,3.6,.19,0x353830);
+  for(const z of[1.3,2.3,3.3])G.add(CYL10,0,0,z,PI/2,0,0,.21,.09,.21,0x222220);
+  G.add(CYL10,0,0,4.0,PI/2,0,0,.26,.75,.26,0x2f322b);                                                               // évacuateur de fumée
+  G.add(CYL10,0,0,5.45,PI/2,0,0,.155,2.3,.155,0x2b2c29);
+  G.add(BOX,0,.21,6.45,0,0,0,.09,.11,.14,dark2);G.add(CYL10,0,0,6.6,PI/2,0,0,.175,.1,.175,0x1c1c1a);
+  return{hull:H.build(),tur:Tu.build(),gun:G.build()};
+}
+
 const THM=c=>new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.92,depthTest:false,depthWrite:false,fog:false}),THM_H=THM(0x9a9a9a),THM_T=THM(0xf2f2f2),THM_G=THM(0x7a7a7a),THERM_R=520;   // silhouettes « chaudes » : visibles à travers murs, relief et fumée
-const MODELS=[{n:'STANDARD',nv:'ii',lamp:[[-1.55,1.44,3.5],[1.55,1.44,3.5]],build:tankParts,toff:[0,2.05,-.3],gp:[0,.1,1.25],bl:4.9,atgm:1,trv:.684},{n:'T-90A',smart:1,thx:1,nv:'ir',lamp:[[1.25,1.55,3.2],[-1.25,1.52,3.15,'ir']],build:tankPartsT90,toff:[0,1.62,.4],gp:[0,.12,1.2],bl:5.9,atgm:1,trv:.627},{n:'T-90M ARENA',nv:'th',lamp:[[1.25,1.55,3.2],[-1.25,1.52,3.15,'ir']],build:tankPartsT90M,toff:[0,1.62,.4],gp:[0,.12,1.2],bl:5.9,atgm:1,trv:.684},{n:'LECLERC',nv:'th',lamp:[[-1.25,.93,3.1],[1.25,.93,3.1]],build:tankPartsLeclerc,toff:[0,1.93,.3],gp:[0,.12,1.68],bl:7.56,rl:1.6,spd:1.12,trn:1.12,trv:.855,elv:.475},{n:'ABRAMS',nv:'th',thw:1,lamp:[[-1.34,1.34,3.7],[1.34,1.34,3.7]],build:tankPartsAbrams,toff:[0,2.19,.1],gp:[0,.14,1.55],bl:5.9,rl:2.5,spd:.88,acc:.8,trn:.78,slp:1.35,arm:.8,tro:1,th:1,trv:.646}];
+const MODELS=[{n:'STANDARD',nv:'ii',lamp:[[-1.55,1.44,3.5],[1.55,1.44,3.5]],build:tankParts,toff:[0,2.05,-.3],gp:[0,.1,1.25],bl:4.9,atgm:1,trv:.684},{n:'T-90A',smart:1,thx:1,nv:'ir',lamp:[[1.25,1.55,3.2],[-1.25,1.52,3.15,'ir']],build:tankPartsT90,toff:[0,1.62,.4],gp:[0,.12,1.2],bl:5.9,atgm:1,trv:.627},{n:'T-90M ARENA',nv:'th',lamp:[[1.25,1.55,3.2],[-1.25,1.52,3.15,'ir']],build:tankPartsT90M,toff:[0,1.62,.4],gp:[0,.12,1.2],bl:5.9,atgm:1,trv:.684},{n:'LECLERC',nv:'th',lamp:[[-1.25,.93,3.1],[1.25,.93,3.1]],build:tankPartsLeclerc,toff:[0,1.93,.3],gp:[0,.12,1.68],bl:7.56,rl:1.6,spd:1.12,trn:1.12,trv:.855,elv:.475},{n:'ABRAMS',nv:'th',thw:1,lamp:[[-1.34,1.34,3.7],[1.34,1.34,3.7]],build:tankPartsAbrams,toff:[0,2.19,.1],gp:[0,.14,1.55],bl:5.9,rl:2.5,spd:.88,acc:.8,trn:.78,slp:1.35,arm:.8,tro:1,th:1,trv:.646},{n:'CHALLENGER 3',nv:'th',lamp:[[-1.35,1.45,3.82],[1.35,1.45,3.82]],build:tankPartsChallenger,toff:[0,1.98,.1],gp:[0,.4,1.35],bl:6.65,rl:2.6,spd:.85,acc:.75,trn:.8,slp:1.3,arm:.75,tro:1,trv:.6,mv:1.25}];
 function mkTag(){const cv=document.createElement('canvas');cv.width=256;cv.height=64;const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(cv),transparent:true,depthWrite:false,fog:false}));sp.scale.set(9,2.25,1);sp.renderOrder=20;sp.userData.cv=cv;return sp}
 function drawTag(sp,name,hp){const cv=sp.userData.cv,g=cv.getContext('2d');g.clearRect(0,0,256,64);g.font='800 26px Orbitron,Arial,sans-serif';g.textAlign='center';g.textBaseline='middle';g.lineWidth=5;g.strokeStyle='#000';g.strokeText(name,128,20);g.fillStyle='#fff';g.fillText(name,128,20);
   g.fillStyle='#0009';g.fillRect(48,40,160,12);g.fillStyle=hp>50?'#5fdc62':hp>25?'#ffc84a':'#ff5a4a';g.fillRect(50,42,156*clamp(hp/MAXHP,0,1),8);sp.material.map.needsUpdate=true}
@@ -2540,7 +2594,7 @@ function mkPlayer(id,name,ci,isMe,dummy,model){
   let eye=null,eyeH=null;if((model|0)==1){const mk=o=>new THREE.MeshBasicMaterial({color:0xff2415,transparent:true,opacity:o,blending:THREE.AdditiveBlending,depthWrite:false,fog:false});eye=mk(.12);eyeH=mk(0);
     for(const sx of[-1,1]){const a=new THREE.Mesh(EYEG,eye),b=new THREE.Mesh(EYEH,eyeH);a.position.set(sx*.98,.38,2.115);b.position.set(sx*.98,.38,2.13);tur.add(a,b)}}scene.add(hull,tur);hull.castShadow=turM.castShadow=gm.castShadow=true;if(!SHAD){const sh=new THREE.Mesh(BLOBG,BLOBM);sh.position.set(0,.3,0);hull.add(sh)}
   let tag=null;if(!isMe){tag=mkTag();drawTag(tag,name,MAXHP)}   // pas de pseudo au-dessus des chars : l'étiquette n'est pas ajoutée à la scène
-  const p={id,name,ci,model:model|0,M0,mat,hull,tur,turM,gp,gm,tag,x:0,z:0,y:0,h:0,v:0,ty:0,gpi:.05,hp:MAXHP,alive:true,kills:0,deaths:0,net:null,kick:0,isMe,dummy:!!dummy,sh:(model|0)==1?{n:SHT_N,cd:0,rc:0,act:0,fx:0}:null,ar:(model|0)==2?{n:ARN_N,cd:0,rc:0}:(model|0)==4?{n:TRO_N,cd:0,rc:0}:null,gx:(model|0)==3?{n:GAL_N,cd:0,rc:0,act:0}:null,eye,eyeH,prot:0,rt:0,dust:0,tgt:null,pitch:0,roll:0};
+  const p={id,name,ci,model:model|0,M0,mat,hull,tur,turM,gp,gm,tag,x:0,z:0,y:0,h:0,v:0,ty:0,gpi:.05,hp:MAXHP,alive:true,kills:0,deaths:0,net:null,kick:0,isMe,dummy:!!dummy,sh:(model|0)==1?{n:SHT_N,cd:0,rc:0,act:0,fx:0}:null,ar:(model|0)==2?{n:ARN_N,cd:0,rc:0}:M0.tro?{n:TRO_N,cd:0,rc:0}:null,gx:(model|0)==3?{n:GAL_N,cd:0,rc:0,act:0}:null,eye,eyeH,prot:0,rt:0,dust:0,tgt:null,pitch:0,roll:0};
   if(!isMe){p.gh=[new THREE.Mesh(parts.hull,THM_H),new THREE.Mesh(parts.tur,THM_T),new THREE.Mesh(parts.gun,THM_G)];for(const g of p.gh){g.renderOrder=1000;g.visible=false}hull.add(p.gh[0]);tur.add(p.gh[1]);gp.add(p.gh[2])}
   PL[id]=p;makeLamps(p);return p}
 function rmPlayer(id){const p=PL[id];if(!p)return;scene.remove(p.hull,p.tur);if(p.tag){scene.remove(p.tag);p.tag.material.map.dispose();p.tag.material.dispose()}p.hull.geometry.dispose();p.turM.geometry.dispose();p.gm.geometry.dispose();p.mat.dispose();if(p.eye){p.eye.dispose();p.eyeH.dispose()}delete PL[id]}
@@ -2565,7 +2619,7 @@ function aimPoint(){
 /* angle de tir pour que l'obus (soumis à la gravité) passe par le point visé */
 function solveShot(p,P){let yaw=p.ty,el=p.gel!=null?p.gel:p.gpi;const o={x:0,y:0,z:0};
   for(let it=0;it<4;it++){muzzle(p,o,yaw,el);const dx=P.x-o.x,dz=P.z-o.z,D=M.hypot(dx,dz),H=P.y-o.y;if(D>6)yaw=M.atan2(dx,dz);
-    let th=M.atan2(H,D);for(let k=0;k<6;k++){const c=M.cos(th);th=M.atan2(H+GRAV*D*D/(2*MUZV*MUZV*c*c),D)}el=clamp(th,-.15,.6)}
+    let th=M.atan2(H,D);for(let k=0;k<6;k++){const c=M.cos(th);th=M.atan2(H+GRAV*D*D/(2*MUZV*MUZV*(p.M0.mv||1)**2*c*c),D)}el=clamp(th,-.15,.6)}
   muzzle(p,o,yaw,el);return{yaw,el,o}}
 /* ---------- tirs et explosions ---------- */
 const SH=[],SHG=new THREE.CylinderGeometry(.14,.14,1.2,6).rotateX(PI/2),SHM=new THREE.MeshBasicMaterial({color:0xffe9a0});
@@ -2772,7 +2826,7 @@ function lockApply(best,dt){
   me.lk=lkId;
   if(lkId){lkB-=dt;if(lkB<=0){const ok=lkT>=MSL_LOCK;lkB=ok?.14:.4;snd(ok?'lk2':'lk',.6)}}else lkB=0}
 const canTh=p=>!!(p&&p.M0&&p.M0.nv),nvKind=p=>p&&p.M0?p.M0.nv:null;
-const NVN=['INTENSIFICATEUR DE LUMIÈRE','VISION IR · BURAN + L-4','THERMIQUE SOSNA-U','THERMIQUE HL-60 · SAGEM','THERMIQUE GPS / CITV'];   // la vision nocturne de chaque char, selon son pays
+const NVN=['INTENSIFICATEUR DE LUMIÈRE','VISION IR · BURAN + L-4','THERMIQUE SOSNA-U','THERMIQUE HL-60 · SAGEM','THERMIQUE GPS / CITV','THERMIQUE TOGS · PASEO'];   // la vision nocturne de chaque char, selon son pays
 function toggleTherm(){   // touche T / bouton mobile : vision nocturne ou thermique du char
   if(!me||!me.alive||(state!='play'&&state!='count'))return;
   const k=nvKind(me);if(!k)return;
@@ -2855,7 +2909,7 @@ function updShells(dt){
     if(hit||s.life<=0||M.hypot(s.x,s.z)>800){scene.remove(s.m);SH.splice(i,1);if(hit)boom(hx,hy,hz,1,s.o,null,0,direct)}}}
 function fire(p,remote){
   const o={x:0,y:0,z:0};let yaw=p.ty,el=p.gpi;muzzle(p,o);
-  const cg=M.cos(el),vx=M.sin(yaw)*cg*MUZV,vy=M.sin(el)*MUZV,vz=M.cos(yaw)*cg*MUZV;
+  const V0=MUZV*(p.M0.mv||1),cg=M.cos(el),vx=M.sin(yaw)*cg*V0,vy=M.sin(el)*V0,vz=M.cos(yaw)*cg*V0;
   addShell(p.id,o.x,o.y,o.z,vx,vy,vz);p.kick=.55;BOOM.position.set(o.x,o.y,o.z);BOOM.intensity=M.max(BOOM.intensity,6);
   for(let i=0;i<16;i++){const a=(M.random()-.5)*.5;FIRE.spawn(o.x,o.y,o.z,M.sin(yaw+a)*cg*18,M.sin(el)*18+M.random()*2,M.cos(yaw+a)*cg*18,.18+M.random()*.12,1,.8,.4,3,0)}
   for(let i=0;i<8;i++)SMK.spawn(o.x,o.y,o.z,(M.random()-.5)*4+M.sin(p.ty)*5,M.random()*2,(M.random()-.5)*4+M.cos(p.ty)*5,1+M.random(),.9,.82,.7,1.6,0);
@@ -2884,8 +2938,8 @@ function turretSlew(dt){   // vitesse de rotation limitée de la tourelle et de 
 function gunRet(){   // carré = là où le canon pointe vraiment (comparé au cercle = là où tu vises)
   const g=$('gr');if(!g)return;
   if(!me||!me.alive||(state!='play'&&state!='count')){g.style.display='none';return}
-  const o={x:0,y:0,z:0};muzzle(me,o);const P=me.ap,D=P?M.hypot(P.x-o.x,P.z-o.z):300,t=D/(MUZV*M.max(.2,M.cos(me.gpi)));
-  const q=new THREE.Vector3(o.x+M.sin(me.ty)*D,o.y+MUZV*M.sin(me.gpi)*t-.5*GRAV*t*t,o.z+M.cos(me.ty)*D);
+  const o={x:0,y:0,z:0};muzzle(me,o);const P=me.ap,D=P?M.hypot(P.x-o.x,P.z-o.z):300,V0=MUZV*(me.M0.mv||1),t=D/(V0*M.max(.2,M.cos(me.gpi)));
+  const q=new THREE.Vector3(o.x+M.sin(me.ty)*D,o.y+V0*M.sin(me.gpi)*t-.5*GRAV*t*t,o.z+M.cos(me.ty)*D);
   cam.updateMatrixWorld(true);q.project(cam);
   if(q.z>1||q.z<-1){g.style.display='none';return}
   g.style.display='block';g.style.transform='translate('+((q.x*.5+.5)*innerWidth)+'px,'+((-q.y*.5+.5)*innerHeight)+'px)';g.classList.toggle('ok',(me.err||0)<.012)}
