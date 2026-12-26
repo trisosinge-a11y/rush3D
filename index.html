@@ -3148,6 +3148,25 @@ window.__G={PL,get state(){return state},get me(){return me},COLL:()=>COLL,Hf,NE
 requestAnimationFrame(frame);
 })();
 <\/script>
+<style id="fitcss">
+/* petits écrans : menus centrés sans jamais couper le haut */
+.ov{justify-content:flex-start!important;overflow-y:auto!important;touch-action:pan-y!important}
+.ov::before{content:'';margin-top:auto}.ov::after{content:'';margin-bottom:auto}
+/* téléphone à l'horizontale : boutons et affichage de combat plus compacts */
+@media (max-height:450px){#fb,#mb,#tb,#lb{zoom:.78}#sc,#kf{zoom:.85}}
+</style>
+<script>
+/* réduit automatiquement chaque menu jusqu'à ce qu'il tienne en entier dans l'écran */
+(function(){let t=0;
+  function fit(){t=0;document.querySelectorAll('.ov').forEach(o=>{if(!o.offsetHeight)return;
+    const kids=[...o.children].filter(c=>{const q=getComputedStyle(c);return q.position!=='absolute'&&q.position!=='fixed'&&q.display!=='none'});
+    kids.forEach(c=>c.style.zoom='');o.style.gap='';let k=1;
+    for(let i=0;i<8&&o.scrollHeight>o.clientHeight+1&&k>.4;i++){k=Math.max(.4,k*Math.max(.8,Math.sqrt(o.clientHeight/o.scrollHeight)));kids.forEach(c=>c.style.zoom=k);o.style.gap=Math.max(3,10*k*k)+'px'}})}
+  const later=()=>{if(!t)t=setTimeout(fit,60)};
+  addEventListener('resize',later);addEventListener('orientationchange',()=>setTimeout(later,300));addEventListener('load',later);
+  new MutationObserver(m=>{for(const r of m)if(r.target.nodeType!==1||r.target.closest('.ov')||r.target.classList.contains('ov')){later();return}}).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['class']});
+  later()})();
+<\/script>
 </body></html>
 
 </script>
@@ -3202,5 +3221,24 @@ addEventListener('pointerup',once,true);                                        
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)addEventListener('pointerup',once,true)});
 if(standalone)go();
 })();
+</script>
+<style id="fitcss">
+/* petits écrans : menus centrés sans jamais couper le haut */
+.ov{justify-content:flex-start!important;overflow-y:auto!important;touch-action:pan-y!important}
+.ov::before{content:'';margin-top:auto}.ov::after{content:'';margin-bottom:auto}
+/* téléphone à l'horizontale : le classement et la mini-carte ne passent plus sous les boutons */
+@media (max-height:450px){#pos{zoom:.8}#mm{width:66px!important;height:66px!important;top:112px!important}#rank{zoom:.72;top:68px!important}}
+</style>
+<script>
+/* réduit automatiquement chaque menu jusqu'à ce qu'il tienne en entier dans l'écran */
+(function(){let t=0;
+  function fit(){t=0;document.querySelectorAll('.ov').forEach(o=>{if(!o.offsetHeight)return;
+    const kids=[...o.children].filter(c=>{const q=getComputedStyle(c);return q.position!=='absolute'&&q.position!=='fixed'&&q.display!=='none'});
+    kids.forEach(c=>c.style.zoom='');o.style.gap='';let k=1;
+    for(let i=0;i<8&&o.scrollHeight>o.clientHeight+1&&k>.4;i++){k=Math.max(.4,k*Math.max(.8,Math.sqrt(o.clientHeight/o.scrollHeight)));kids.forEach(c=>c.style.zoom=k);o.style.gap=Math.max(3,10*k*k)+'px'}})}
+  const later=()=>{if(!t)t=setTimeout(fit,60)};
+  addEventListener('resize',later);addEventListener('orientationchange',()=>setTimeout(later,300));addEventListener('load',later);
+  new MutationObserver(m=>{for(const r of m)if(r.target.nodeType!==1||r.target.closest('.ov')||r.target.classList.contains('ov')){later();return}}).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['class']});
+  later()})();
 </script>
 </body></html>
